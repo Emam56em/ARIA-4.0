@@ -1,0 +1,189 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated Aria AI 2.0 user profile and assistant voice/language preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name shown in greetings and profile."
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["AUTO", "BN", "EN"],
+          "description": "Preferred response and voice recognition language mode."
+        },
+        "timezoneId": {
+          "type": "string",
+          "description": "IANA timezone ID for time-aware greetings (defaults to Asia/Dhaka)."
+        },
+        "ttsEnabled": {
+          "type": "boolean",
+          "description": "Whether text-to-speech playback controls are enabled."
+        },
+        "autoSpeakVoice": {
+          "type": "boolean",
+          "description": "Whether voice-initiated replies are spoken aloud automatically."
+        },
+        "speechRate": {
+          "type": "number",
+          "description": "TTS speech rate between 0.5 and 1.5."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "preferredLanguage",
+        "timezoneId",
+        "ttsEnabled",
+        "autoSpeakVoice",
+        "speechRate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Single bilingual conversation turn between the user and Aria AI 2.0.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the conversation owner."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["USER", "ASSISTANT"],
+          "description": "Message author role."
+        },
+        "content": {
+          "type": "string",
+          "description": "Message text content in Bengali, English, or Banglish."
+        },
+        "languageTag": {
+          "type": "string",
+          "enum": ["BN", "EN", "MIXED"],
+          "description": "Detected or selected language tag for TTS and display."
+        },
+        "greetingPeriod": {
+          "type": "string",
+          "enum": ["NONE", "MORNING", "AFTERNOON", "EVENING", "NIGHT"],
+          "description": "Optional time-of-day period when message is a greeting."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["SENT", "ERROR"],
+          "description": "Delivery/generation status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the message was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the message was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "role",
+        "content",
+        "languageTag",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AssistantMemory": {
+      "title": "AssistantMemory",
+      "description": "User-controlled persistent memory item for Aria AI 2.0 context injection.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the memory owner."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "PREFERENCES",
+            "PERSONALITY",
+            "INSTRUCTIONS",
+            "PROJECTS",
+            "SUMMARY",
+            "DECISIONS"
+          ],
+          "description": "Structured memory category."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short label summarizing the memory."
+        },
+        "content": {
+          "type": "string",
+          "description": "Detailed memory note injected into Gemini context."
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether the memory is pinned for priority context injection."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the memory was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the memory was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "category",
+        "title",
+        "content",
+        "pinned",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Per-user Aria AI 2.0 profile and settings document."
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/ChatMessage"
+      },
+      "description": "User-owned conversation message history."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": {
+        "$ref": "#/entities/AssistantMemory"
+      },
+      "description": "User-controlled structured assistant memories."
+    }
+  }
+}
