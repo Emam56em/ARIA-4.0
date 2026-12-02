@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">Aria AI 2.0</string>
-    <string name="cd_aria_avatar">Aria AI 2.0 Avatar</string>
+    <string name="app_name">Aria AI 4.0</string>
+    <string name="cd_aria_avatar">Aria AI 4.0 Avatar</string>
     <string name="cd_send_message">Send message</string>
     <string name="cd_voice_input">Voice input</string>
     <string name="cd_stop_voice">Stop and finish voice input</string>
@@ -12,6 +12,7 @@
     <string name="cd_add_memory">Add memory</string>
     <string name="cd_delete_memory">Delete memory</string>
     <string name="cd_pin_memory">Pin memory</string>
+    <string name="nav_home">হোম / Home</string>
     <string name="nav_chat">চ্যাট / Chat</string>
     <string name="nav_memory">মেমোরি / Memory</string>
     <string name="nav_settings">সেটিংস / Settings</string>
