@@ -1,9 +1,14 @@
 package com.example
 
+import android.content.Intent
 import android.os.Bundle
+import android.provider.MediaStore
+import android.provider.Settings as AndroidSettings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -11,9 +16,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.ChatBubble
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
@@ -51,12 +58,14 @@ import com.example.data.local.LocalAriaPrefs
 import com.example.data.repository.AriaRepository
 import com.example.firebase.configureAppCheck
 import com.example.ui.screens.ChatScreen
+import com.example.ui.screens.DashboardScreen
 import com.example.ui.screens.MemoryScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.theme.AriaTheme
 import com.example.ui.viewmodel.AriaViewModel
 import com.example.voice.AriaVoiceManager
 
+private const val ROUTE_HOME = "home"
 private const val ROUTE_CHAT = "chat"
 private const val ROUTE_MEMORY = "memory"
 private const val ROUTE_SETTINGS = "settings"
@@ -97,7 +106,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onNewIntent(intent: android.content.Intent) {
+    override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         if (intent.hasExtra("FIREBASE_APPCHECK_DEBUG_TOKEN")) {
@@ -108,6 +117,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun AriaAppShell(prefsStore: AriaPreferencesStore) {
+    val context = LocalContext.current
     val viewModel: AriaViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
@@ -141,9 +151,19 @@ private fun AriaAppShell(prefsStore: AriaPreferencesStore) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { /* The external camera app owns capture and result handling. */ }
 
     val navItems = remember {
         listOf(
+            AriaNavItem(
+                route = ROUTE_HOME,
+                labelRes = R.string.nav_home,
+                selectedIcon = Icons.Rounded.Home,
+                unselectedIcon = Icons.Outlined.Home,
+                testTag = "nav_home_tab"
+            ),
             AriaNavItem(
                 route = ROUTE_CHAT,
                 labelRes = R.string.nav_chat,
@@ -185,9 +205,7 @@ private fun AriaAppShell(prefsStore: AriaPreferencesStore) {
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             bottomBar = {
                 if (!useNavRail) {
-                    NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    ) {
+                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                         navItems.forEach { item ->
                             val selected = currentDestination?.hierarchy?.any { it.route == item.route } == true
                             NavigationBarItem(
@@ -213,14 +231,10 @@ private fun AriaAppShell(prefsStore: AriaPreferencesStore) {
             }
         ) { innerPadding ->
             Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
+                modifier = Modifier.fillMaxSize().padding(innerPadding)
             ) {
                 if (useNavRail) {
-                    NavigationRail(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    ) {
+                    NavigationRail(containerColor = MaterialTheme.colorScheme.surface) {
                         navItems.forEach { item ->
                             val selected = currentDestination?.hierarchy?.any { it.route == item.route } == true
                             NavigationRailItem(
@@ -246,9 +260,24 @@ private fun AriaAppShell(prefsStore: AriaPreferencesStore) {
 
                 NavHost(
                     navController = navController,
-                    startDestination = ROUTE_CHAT,
+                    startDestination = ROUTE_HOME,
                     modifier = Modifier.weight(1f)
                 ) {
+                    composable(ROUTE_HOME) {
+                        DashboardScreen(
+                            onOpenChat = { navigateTo(ROUTE_CHAT) },
+                            onOpenMemory = { navigateTo(ROUTE_MEMORY) },
+                            onOpenSettings = { navigateTo(ROUTE_SETTINGS) },
+                            onStartVoice = viewModel::startVoiceListening,
+                            onOpenCamera = {
+                                cameraLauncher.launch(Intent(MediaStore.ACTION_IMAGE_CAPTURE))
+                            },
+                            onOpenPhoneSettings = {
+                                context.startActivity(Intent(AndroidSettings.ACTION_SETTINGS))
+                            }
+                        )
+                    }
+
                     composable(ROUTE_CHAT) {
                         ChatScreen(
                             profile = profile,
