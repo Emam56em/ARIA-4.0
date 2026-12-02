@@ -1,5 +1,6 @@
 package com.example.ui.viewmodel
 
+import android.graphics.Bitmap
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -127,6 +128,11 @@ class AriaViewModel(
         )
     )
 
+    private val _visionResult = MutableStateFlow<String?>(null)
+    val visionResult: StateFlow<String?> = _visionResult.asStateFlow()
+    private val _isAnalyzingVision = MutableStateFlow(false)
+    val isAnalyzingVision: StateFlow<Boolean> = _isAnalyzingVision.asStateFlow()
+
     private val _memoryActionMessage = MutableStateFlow<String?>(null)
     val memoryActionMessage: StateFlow<String?> = _memoryActionMessage.asStateFlow()
 
@@ -171,6 +177,27 @@ class AriaViewModel(
 
     fun dismissVoiceError() {
         _voiceError.value = null
+    }
+
+    fun clearVisionResult() {
+        _visionResult.value = null
+    }
+
+    fun analyzeImage(bitmap: Bitmap, question: String) {
+        if (_isAnalyzingVision.value) return
+        _isAnalyzingVision.value = true
+        _visionResult.value = null
+        viewModelScope.launch {
+            try {
+                repository.analyzeImage(bitmap, question).onSuccess { answer ->
+                    _visionResult.value = answer
+                }.onFailure { error ->
+                    _visionResult.value = "Gemini Vision failed: ${error.localizedMessage ?: "Unknown error"}"
+                }
+            } finally {
+                _isAnalyzingVision.value = false
+            }
+        }
     }
 
     fun dismissMemoryActionMessage() {
