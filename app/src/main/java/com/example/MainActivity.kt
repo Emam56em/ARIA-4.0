@@ -37,6 +37,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -132,6 +133,12 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun AriaAppShell(prefsStore: AriaPreferencesStore) {
     val context = LocalContext.current
+    val wakeTriggered = remember {
+        (context as? MainActivity)?.intent?.getBooleanExtra(
+            AriaWakeWordService.EXTRA_WAKE_WORD_DETECTED,
+            false
+        ) == true
+    }
     val viewModel: AriaViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
@@ -168,6 +175,12 @@ private fun AriaAppShell(prefsStore: AriaPreferencesStore) {
     val weatherError by viewModel.weatherError.collectAsStateWithLifecycle()
 
     val navController = rememberNavController()
+    LaunchedEffect(wakeTriggered) {
+        if (wakeTriggered) {
+            viewModel.startVoiceListening()
+            (context as? MainActivity)?.intent?.removeExtra(AriaWakeWordService.EXTRA_WAKE_WORD_DETECTED)
+        }
+    }
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
     var capturedBitmap by remember { mutableStateOf<Bitmap?>(null) }
@@ -321,7 +334,7 @@ private fun AriaAppShell(prefsStore: AriaPreferencesStore) {
 
                 NavHost(
                     navController = navController,
-                    startDestination = ROUTE_HOME,
+                    startDestination = if (wakeTriggered) ROUTE_CHAT else ROUTE_HOME,
                     modifier = Modifier.weight(1f)
                 ) {
                     composable(ROUTE_HOME) {
