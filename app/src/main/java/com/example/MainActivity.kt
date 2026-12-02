@@ -74,6 +74,7 @@ import com.example.ui.screens.ToolsScreen
 import com.example.ui.theme.AriaTheme
 import com.example.ui.viewmodel.AriaViewModel
 import com.example.voice.AriaVoiceManager
+import com.example.voice.AriaWakeWordService
 
 private const val ROUTE_HOME = "home"
 private const val ROUTE_VISION = "vision"
@@ -180,6 +181,28 @@ private fun AriaAppShell(prefsStore: AriaPreferencesStore) {
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) viewModel.startVoiceListening()
+    }
+    val wakeWordPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            val serviceIntent = Intent(context, AriaWakeWordService::class.java)
+                .setAction(AriaWakeWordService.ACTION_START)
+            androidx.core.content.ContextCompat.startForegroundService(context, serviceIntent)
+        }
+    }
+    fun startWakeWordMonitor() {
+        val hasPermission = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.RECORD_AUDIO
+        ) == PackageManager.PERMISSION_GRANTED
+        if (hasPermission) {
+            val serviceIntent = Intent(context, AriaWakeWordService::class.java)
+                .setAction(AriaWakeWordService.ACTION_START)
+            ContextCompat.startForegroundService(context, serviceIntent)
+        } else {
+            wakeWordPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
     }
     fun startVoiceAssistant() {
         val hasPermission = ContextCompat.checkSelfPermission(
@@ -312,7 +335,8 @@ private fun AriaAppShell(prefsStore: AriaPreferencesStore) {
                                 context.startActivity(Intent(AndroidSettings.ACTION_SETTINGS))
                             },
                             onOpenWeather = { navigateTo(ROUTE_WEATHER) },
-                            onOpenTools = { navigateTo(ROUTE_TOOLS) }
+                            onOpenTools = { navigateTo(ROUTE_TOOLS) },
+                            onStartWakeWord = ::startWakeWordMonitor
                         )
                     }
 
