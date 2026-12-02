@@ -1,10 +1,10 @@
 package com.example
 
 import android.Manifest
+import android.graphics.Bitmap
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.provider.MediaStore
 import android.provider.Settings as AndroidSettings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -37,6 +37,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -61,6 +64,7 @@ import com.example.data.local.LocalAriaPrefs
 import com.example.data.repository.AriaRepository
 import com.example.firebase.configureAppCheck
 import com.example.ui.screens.ChatScreen
+import com.example.ui.screens.CameraVisionScreen
 import com.example.ui.screens.DashboardScreen
 import com.example.ui.screens.MemoryScreen
 import com.example.ui.screens.SettingsScreen
@@ -69,6 +73,7 @@ import com.example.ui.viewmodel.AriaViewModel
 import com.example.voice.AriaVoiceManager
 
 private const val ROUTE_HOME = "home"
+private const val ROUTE_VISION = "vision"
 private const val ROUTE_CHAT = "chat"
 private const val ROUTE_MEMORY = "memory"
 private const val ROUTE_SETTINGS = "settings"
@@ -150,13 +155,19 @@ private fun AriaAppShell(prefsStore: AriaPreferencesStore) {
     val chatUiState by viewModel.chatUiState.collectAsStateWithLifecycle()
     val voiceUiState by viewModel.voiceUiState.collectAsStateWithLifecycle()
     val memoryActionMessage by viewModel.memoryActionMessage.collectAsStateWithLifecycle()
+    val visionResult by viewModel.visionResult.collectAsStateWithLifecycle()
+    val isAnalyzingVision by viewModel.isAnalyzingVision.collectAsStateWithLifecycle()
 
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
+    var capturedBitmap by remember { mutableStateOf<Bitmap?>(null) }
     val cameraLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult()
-    ) { /* The external camera app owns capture and result handling. */ }
+        contract = ActivityResultContracts.TakePicturePreview()
+    ) { bitmap ->
+        capturedBitmap = bitmap
+        viewModel.clearVisionResult()
+    }
     val micPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -288,11 +299,23 @@ private fun AriaAppShell(prefsStore: AriaPreferencesStore) {
                             onOpenMemory = { navigateTo(ROUTE_MEMORY) },
                             onOpenSettings = { navigateTo(ROUTE_SETTINGS) },
                             onStartVoice = ::startVoiceAssistant,
-                            onOpenCamera = {
-                                cameraLauncher.launch(Intent(MediaStore.ACTION_IMAGE_CAPTURE))
-                            },
+                            onOpenCamera = { navigateTo(ROUTE_VISION) },
                             onOpenPhoneSettings = {
                                 context.startActivity(Intent(AndroidSettings.ACTION_SETTINGS))
+                            }
+                        )
+                    }
+
+                    composable(ROUTE_VISION) {
+                        CameraVisionScreen(
+                            isAnalyzing = isAnalyzingVision,
+                            result = visionResult,
+                            capturedBitmap = capturedBitmap,
+                            onCapture = { cameraLauncher.launch(null) },
+                            onAnalyze = viewModel::analyzeImage,
+                            onClear = {
+                                viewModel.clearVisionResult()
+                                capturedBitmap = null
                             }
                         )
                     }
