@@ -195,38 +195,38 @@ private fun AriaAppShell(prefsStore: AriaPreferencesStore) {
     ) { granted ->
         if (granted) viewModel.startVoiceListening()
     }
+    fun launchWakeWordService() {
+        val serviceIntent = Intent(context, AriaWakeWordService::class.java)
+            .setAction(AriaWakeWordService.ACTION_START)
+        ContextCompat.startForegroundService(context, serviceIntent)
+    }
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) launchWakeWordService()
+        else Toast.makeText(context, "Allow notifications so you can see and stop Hello Aria.", Toast.LENGTH_LONG).show()
+    }
+    fun requestWakeWordNotificationPermission() {
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            launchWakeWordService()
+        }
+    }
     val wakeWordPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
-        if (granted) {
-            val serviceIntent = Intent(context, AriaWakeWordService::class.java)
-                .setAction(AriaWakeWordService.ACTION_START)
-            androidx.core.content.ContextCompat.startForegroundService(context, serviceIntent)
-        }
+        if (granted) requestWakeWordNotificationPermission()
     }
     fun startWakeWordMonitor() {
         val hasPermission = ContextCompat.checkSelfPermission(
             context,
             Manifest.permission.RECORD_AUDIO
         ) == PackageManager.PERMISSION_GRANTED
-        if (hasPermission) {
-            val serviceIntent = Intent(context, AriaWakeWordService::class.java)
-                .setAction(AriaWakeWordService.ACTION_START)
-            ContextCompat.startForegroundService(context, serviceIntent)
-        } else {
-            wakeWordPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-        }
-    }
-    fun startVoiceAssistant() {
-        val hasPermission = ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.RECORD_AUDIO
-        ) == PackageManager.PERMISSION_GRANTED
-        if (hasPermission) {
-            viewModel.startVoiceListening()
-        } else {
-            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-        }
+        if (hasPermission) requestWakeWordNotificationPermission()
+        else wakeWordPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
     }
 
     val navItems = remember {
