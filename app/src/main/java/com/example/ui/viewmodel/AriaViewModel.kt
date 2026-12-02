@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.local.AriaPreferencesStore
 import com.example.data.local.LocalAriaPrefs
 import com.example.data.repository.AriaRepository
+import com.example.data.repository.LiveWeather
+import com.example.data.repository.WeatherRepository
 import com.example.domain.GreetingEngine
 import com.example.model.AssistantMemory
 import com.example.model.ChatMessage
@@ -128,6 +130,13 @@ class AriaViewModel(
         )
     )
 
+    private val _weather = MutableStateFlow<LiveWeather?>(null)
+    val weather: StateFlow<LiveWeather?> = _weather.asStateFlow()
+    private val _weatherLoading = MutableStateFlow(false)
+    val weatherLoading: StateFlow<Boolean> = _weatherLoading.asStateFlow()
+    private val _weatherError = MutableStateFlow<String?>(null)
+    val weatherError: StateFlow<String?> = _weatherError.asStateFlow()
+
     private val _visionResult = MutableStateFlow<String?>(null)
     val visionResult: StateFlow<String?> = _visionResult.asStateFlow()
     private val _isAnalyzingVision = MutableStateFlow(false)
@@ -177,6 +186,23 @@ class AriaViewModel(
 
     fun dismissVoiceError() {
         _voiceError.value = null
+    }
+
+    fun loadWeather(city: String) {
+        if (_weatherLoading.value) return
+        _weatherLoading.value = true
+        _weatherError.value = null
+        viewModelScope.launch {
+            try {
+                WeatherRepository.currentWeather(city).onSuccess { result ->
+                    _weather.value = result
+                }.onFailure { error ->
+                    _weatherError.value = error.localizedMessage ?: "Unable to load weather."
+                }
+            } finally {
+                _weatherLoading.value = false
+            }
+        }
     }
 
     fun clearVisionResult() {
