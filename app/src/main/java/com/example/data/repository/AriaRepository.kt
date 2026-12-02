@@ -1,6 +1,7 @@
 package com.example.data.repository
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.util.Log
@@ -199,6 +200,30 @@ class AriaRepository(
                 null
             }
         }
+    }
+
+    suspend fun analyzeImage(bitmap: Bitmap, question: String): Result<String> = try {
+        require(question.isNotBlank()) { "Please enter a question about the image." }
+        val model = getOrCreateModel(
+            modelName = GEMINI_MODEL_NAME,
+            systemPrompt = "You are Aria Vision, a careful bilingual visual assistant. Describe only what is visible. Do not identify real people or infer sensitive traits. Answer in the language used by the user's question. If uncertain, say so.",
+            requestTimeoutMs = PRIMARY_REQUEST_TIMEOUT_MS
+        )
+        val imagePrompt = content {
+            image(bitmap)
+            text(question.trim().take(1200))
+        }
+        val response = withTimeout(PRIMARY_REQUEST_TIMEOUT_MS + 2_000L) {
+            model.generateContent(imagePrompt)
+        }
+        val answer = response.text?.trim().orEmpty()
+        require(answer.isNotBlank()) { "Gemini returned an empty image analysis." }
+        Result.success(answer)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.e(TAG, "Gemini image analysis failed", e)
+        Result.failure(e)
     }
 
     suspend fun warmUpAppCheck() {
