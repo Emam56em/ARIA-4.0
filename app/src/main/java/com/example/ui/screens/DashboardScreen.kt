@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BatteryFull
 import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.ChatBubble
+import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.PhoneAndroid
@@ -84,7 +85,8 @@ fun DashboardScreen(
     onOpenSettings: () -> Unit,
     onStartVoice: () -> Unit,
     onOpenCamera: () -> Unit,
-    onOpenPhoneSettings: () -> Unit
+    onOpenPhoneSettings: () -> Unit,
+    onOpenWeather: () -> Unit
 ) {
     val context = LocalContext.current
     val battery = remember {
@@ -196,6 +198,11 @@ fun DashboardScreen(
                 FeatureTile("Phone Settings", Icons.Rounded.PhoneAndroid, Mint, Modifier.weight(1f), onOpenPhoneSettings)
                 FeatureTile("Memory", Icons.Rounded.Memory, Violet, Modifier.weight(1f), onOpenMemory)
                 FeatureTile("AI Tools • Chat", Icons.Rounded.AutoAwesome, Cyan, Modifier.weight(1f), onOpenChat)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                FeatureTile("Live Weather", Icons.Rounded.Cloud, Cyan, Modifier.weight(1f), onOpenWeather)
+                Spacer(Modifier.weight(1f))
+                Spacer(Modifier.weight(1f))
             }
         }
 
