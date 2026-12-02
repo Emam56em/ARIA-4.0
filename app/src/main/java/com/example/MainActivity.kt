@@ -1,6 +1,8 @@
 package com.example
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.provider.MediaStore
 import android.provider.Settings as AndroidSettings
@@ -41,6 +43,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -154,6 +157,22 @@ private fun AriaAppShell(prefsStore: AriaPreferencesStore) {
     val cameraLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { /* The external camera app owns capture and result handling. */ }
+    val micPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) viewModel.startVoiceListening()
+    }
+    fun startVoiceAssistant() {
+        val hasPermission = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.RECORD_AUDIO
+        ) == PackageManager.PERMISSION_GRANTED
+        if (hasPermission) {
+            viewModel.startVoiceListening()
+        } else {
+            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
 
     val navItems = remember {
         listOf(
@@ -268,7 +287,7 @@ private fun AriaAppShell(prefsStore: AriaPreferencesStore) {
                             onOpenChat = { navigateTo(ROUTE_CHAT) },
                             onOpenMemory = { navigateTo(ROUTE_MEMORY) },
                             onOpenSettings = { navigateTo(ROUTE_SETTINGS) },
-                            onStartVoice = viewModel::startVoiceListening,
+                            onStartVoice = ::startVoiceAssistant,
                             onOpenCamera = {
                                 cameraLauncher.launch(Intent(MediaStore.ACTION_IMAGE_CAPTURE))
                             },
