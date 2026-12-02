@@ -67,12 +67,14 @@ import com.example.ui.screens.CameraVisionScreen
 import com.example.ui.screens.DashboardScreen
 import com.example.ui.screens.MemoryScreen
 import com.example.ui.screens.SettingsScreen
+import com.example.ui.screens.WeatherScreen
 import com.example.ui.theme.AriaTheme
 import com.example.ui.viewmodel.AriaViewModel
 import com.example.voice.AriaVoiceManager
 
 private const val ROUTE_HOME = "home"
 private const val ROUTE_VISION = "vision"
+private const val ROUTE_WEATHER = "weather"
 private const val ROUTE_CHAT = "chat"
 private const val ROUTE_MEMORY = "memory"
 private const val ROUTE_SETTINGS = "settings"
@@ -156,6 +158,9 @@ private fun AriaAppShell(prefsStore: AriaPreferencesStore) {
     val memoryActionMessage by viewModel.memoryActionMessage.collectAsStateWithLifecycle()
     val visionResult by viewModel.visionResult.collectAsStateWithLifecycle()
     val isAnalyzingVision by viewModel.isAnalyzingVision.collectAsStateWithLifecycle()
+    val weather by viewModel.weather.collectAsStateWithLifecycle()
+    val weatherLoading by viewModel.weatherLoading.collectAsStateWithLifecycle()
+    val weatherError by viewModel.weatherError.collectAsStateWithLifecycle()
 
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -301,7 +306,8 @@ private fun AriaAppShell(prefsStore: AriaPreferencesStore) {
                             onOpenCamera = { navigateTo(ROUTE_VISION) },
                             onOpenPhoneSettings = {
                                 context.startActivity(Intent(AndroidSettings.ACTION_SETTINGS))
-                            }
+                            },
+                            onOpenWeather = { navigateTo(ROUTE_WEATHER) }
                         )
                     }
 
@@ -316,6 +322,15 @@ private fun AriaAppShell(prefsStore: AriaPreferencesStore) {
                                 viewModel.clearVisionResult()
                                 capturedBitmap = null
                             }
+                        )
+                    }
+
+                    composable(ROUTE_WEATHER) {
+                        WeatherScreen(
+                            weather = weather,
+                            isLoading = weatherLoading,
+                            error = weatherError,
+                            onSearch = viewModel::loadWeather
                         )
                     }
 
