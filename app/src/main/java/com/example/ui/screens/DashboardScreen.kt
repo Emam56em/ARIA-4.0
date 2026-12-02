@@ -87,7 +87,8 @@ fun DashboardScreen(
     onOpenCamera: () -> Unit,
     onOpenPhoneSettings: () -> Unit,
     onOpenWeather: () -> Unit,
-    onOpenTools: () -> Unit
+    onOpenTools: () -> Unit,
+    onStartWakeWord: () -> Unit
 ) {
     val context = LocalContext.current
     val battery = remember {
@@ -181,6 +182,13 @@ fun DashboardScreen(
                     icon = { Icon(Icons.Rounded.Mic, contentDescription = null, tint = Night) },
                     modifier = Modifier.fillMaxWidth(.78f),
                     onClick = onStartVoice
+                )
+                Spacer(Modifier.height(8.dp))
+                NeonAction(
+                    title = "ENABLE HELLO ARIA WAKE WORD",
+                    icon = { Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Night) },
+                    modifier = Modifier.fillMaxWidth(.88f),
+                    onClick = onStartWakeWord
                 )
             }
         }
