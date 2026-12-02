@@ -18,7 +18,6 @@ import android.os.Bundle
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.example.MainActivity
-import com.example.R
 import java.util.Locale
 
 class AriaWakeWordService : Service(), RecognitionListener {
@@ -134,7 +133,7 @@ class AriaWakeWordService : Service(), RecognitionListener {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(android.R.drawable.ic_btn_speak_now)
             .setContentTitle(if (detected) "Aria heard “Hello Aria”" else "Hello Aria is listening")
             .setContentText(
                 if (detected) "Tap to open Aria. Wake-word monitor is paused."
