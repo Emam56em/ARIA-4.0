@@ -195,6 +195,14 @@ private fun AriaAppShell(prefsStore: AriaPreferencesStore) {
     ) { granted ->
         if (granted) viewModel.startVoiceListening()
     }
+    fun startVoiceAssistant() {
+        val hasPermission = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.RECORD_AUDIO
+        ) == PackageManager.PERMISSION_GRANTED
+        if (hasPermission) viewModel.startVoiceListening()
+        else micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+    }
     fun launchWakeWordService() {
         val serviceIntent = Intent(context, AriaWakeWordService::class.java)
             .setAction(AriaWakeWordService.ACTION_START)
