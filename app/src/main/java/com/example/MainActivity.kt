@@ -2,10 +2,12 @@ package com.example
 
 import android.Manifest
 import android.graphics.Bitmap
+import android.net.Uri
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.provider.Settings as AndroidSettings
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -68,6 +70,7 @@ import com.example.ui.screens.DashboardScreen
 import com.example.ui.screens.MemoryScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.WeatherScreen
+import com.example.ui.screens.ToolsScreen
 import com.example.ui.theme.AriaTheme
 import com.example.ui.viewmodel.AriaViewModel
 import com.example.voice.AriaVoiceManager
@@ -75,6 +78,7 @@ import com.example.voice.AriaVoiceManager
 private const val ROUTE_HOME = "home"
 private const val ROUTE_VISION = "vision"
 private const val ROUTE_WEATHER = "weather"
+private const val ROUTE_TOOLS = "tools"
 private const val ROUTE_CHAT = "chat"
 private const val ROUTE_MEMORY = "memory"
 private const val ROUTE_SETTINGS = "settings"
@@ -307,7 +311,8 @@ private fun AriaAppShell(prefsStore: AriaPreferencesStore) {
                             onOpenPhoneSettings = {
                                 context.startActivity(Intent(AndroidSettings.ACTION_SETTINGS))
                             },
-                            onOpenWeather = { navigateTo(ROUTE_WEATHER) }
+                            onOpenWeather = { navigateTo(ROUTE_WEATHER) },
+                            onOpenTools = { navigateTo(ROUTE_TOOLS) }
                         )
                     }
 
@@ -322,6 +327,25 @@ private fun AriaAppShell(prefsStore: AriaPreferencesStore) {
                                 viewModel.clearVisionResult()
                                 capturedBitmap = null
                             }
+                        )
+                    }
+
+                    composable(ROUTE_TOOLS) {
+                        ToolsScreen(
+                            onCalculator = {
+                                val calculator = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CALCULATOR)
+                                if (calculator.resolveActivity(context.packageManager) != null) context.startActivity(calculator)
+                                else Toast.makeText(context, "No calculator app is installed.", Toast.LENGTH_SHORT).show()
+                            },
+                            onMaps = {
+                                val maps = Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=nearby places"))
+                                if (maps.resolveActivity(context.packageManager) != null) context.startActivity(maps)
+                                else Toast.makeText(context, "No maps app is available.", Toast.LENGTH_SHORT).show()
+                            },
+                            onCameraVision = { navigateTo(ROUTE_VISION) },
+                            onPhoneSettings = { context.startActivity(Intent(AndroidSettings.ACTION_SETTINGS)) },
+                            onChat = { navigateTo(ROUTE_CHAT) },
+                            onMemory = { navigateTo(ROUTE_MEMORY) }
                         )
                     }
 
