@@ -158,8 +158,8 @@ fun DashboardScreen(
                 Text("LOCAL DEVICE TIME", color = Cyan, fontSize = 9.sp, letterSpacing = 1.5.sp)
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text("SYSTEM ONLINE", color = Mint, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                Text("ARIA CORE • READY", color = Color(0xFF9EB7D5), fontSize = 10.sp)
+                Text("DEVICE OVERVIEW", color = Mint, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("LOCAL DASHBOARD", color = Color(0xFF9EB7D5), fontSize = 10.sp)
             }
         }
 
@@ -189,13 +189,13 @@ fun DashboardScreen(
                 FeatureTile("Neural Intelligence", Icons.Rounded.Psychology, Violet, Modifier.weight(1f), onOpenChat)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                FeatureTile("Camera Vision", Icons.Rounded.CameraAlt, Cyan, Modifier.weight(1f), onOpenCamera)
+                FeatureTile("Open Camera", Icons.Rounded.CameraAlt, Cyan, Modifier.weight(1f), onOpenCamera)
                 FeatureTile("Voice Assistant", Icons.Rounded.Mic, Violet, Modifier.weight(1f), onStartVoice)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                FeatureTile("Phone Control", Icons.Rounded.PhoneAndroid, Mint, Modifier.weight(1f), onOpenPhoneSettings)
+                FeatureTile("Phone Settings", Icons.Rounded.PhoneAndroid, Mint, Modifier.weight(1f), onOpenPhoneSettings)
                 FeatureTile("Memory", Icons.Rounded.Memory, Violet, Modifier.weight(1f), onOpenMemory)
-                FeatureTile("AI Tools", Icons.Rounded.AutoAwesome, Cyan, Modifier.weight(1f), onOpenChat)
+                FeatureTile("AI Tools • Chat", Icons.Rounded.AutoAwesome, Cyan, Modifier.weight(1f), onOpenChat)
             }
         }
 
@@ -206,7 +206,7 @@ fun DashboardScreen(
                     Spacer(Modifier.width(8.dp))
                     Text("SYSTEM STATUS", color = SoftWhite, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     Spacer(Modifier.weight(1f))
-                    Text("LIVE DEVICE DATA", color = Mint, fontSize = 9.sp)
+                    Text("DEVICE SNAPSHOT", color = Mint, fontSize = 9.sp)
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
                     StatusMetric("BATTERY", batteryLevel?.let { "$it%" } ?: "N/A", Icons.Rounded.BatteryFull, Mint)
