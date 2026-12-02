@@ -12,6 +12,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -57,6 +58,9 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.example.R
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -297,7 +301,15 @@ private fun AiOrb() {
             )
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("A", color = SoftWhite, fontSize = 76.sp, fontWeight = FontWeight.Black)
+            Image(
+                painter = painterResource(R.drawable.img_aria_avatar),
+                contentDescription = "Aria assistant avatar",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(132.dp)
+                    .clip(CircleShape)
+                    .border(2.dp, Cyan.copy(alpha = .9f), CircleShape)
+            )
             Text("NEURAL CORE", color = Cyan, fontSize = 9.sp, letterSpacing = 2.sp)
         }
     }
