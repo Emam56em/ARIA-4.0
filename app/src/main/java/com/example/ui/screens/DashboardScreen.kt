@@ -86,7 +86,8 @@ fun DashboardScreen(
     onStartVoice: () -> Unit,
     onOpenCamera: () -> Unit,
     onOpenPhoneSettings: () -> Unit,
-    onOpenWeather: () -> Unit
+    onOpenWeather: () -> Unit,
+    onOpenTools: () -> Unit
 ) {
     val context = LocalContext.current
     val battery = remember {
@@ -197,7 +198,7 @@ fun DashboardScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 FeatureTile("Phone Settings", Icons.Rounded.PhoneAndroid, Mint, Modifier.weight(1f), onOpenPhoneSettings)
                 FeatureTile("Memory", Icons.Rounded.Memory, Violet, Modifier.weight(1f), onOpenMemory)
-                FeatureTile("AI Tools • Chat", Icons.Rounded.AutoAwesome, Cyan, Modifier.weight(1f), onOpenChat)
+                FeatureTile("AI Tools", Icons.Rounded.AutoAwesome, Cyan, Modifier.weight(1f), onOpenTools)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 FeatureTile("Live Weather", Icons.Rounded.Cloud, Cyan, Modifier.weight(1f), onOpenWeather)
